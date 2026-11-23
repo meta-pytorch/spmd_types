@@ -33,6 +33,15 @@ from spmd_types.types import (
 )
 from torch.overrides import handle_torch_function, has_torch_function_unary
 
+# PyTorch 2.13 added all_gather_single / reduce_scatter_single and deprecated
+# all_gather_tensor / reduce_scatter_tensor; fall back on older versions.
+_funcol_all_gather_single = getattr(
+    funcol, "all_gather_single", funcol.all_gather_tensor
+)
+_funcol_reduce_scatter_single = getattr(
+    funcol, "reduce_scatter_single", funcol.reduce_scatter_tensor
+)
+
 # =============================================================================
 # all_reduce: P -> R | I
 # =============================================================================
@@ -334,7 +343,7 @@ class _AllGatherShard(torch.autograd.Function):
         pg = axis
         x = x.contiguous()
         result = _maybe_wait(
-            funcol.all_gather_tensor(x, gather_dim, pg), dtype_options.async_op
+            _funcol_all_gather_single(x, gather_dim, pg), dtype_options.async_op
         )
         return _apply_out_dtype(result, dtype_options.out_dtype)
 
@@ -682,7 +691,7 @@ class _ReduceScatterShard(torch.autograd.Function):
         # gradients (e.g. from sum()) can be expanded views.
         x = x.contiguous()
         result = _maybe_wait(
-            funcol.reduce_scatter_tensor(x, "sum", scatter_dim, pg),
+            _funcol_reduce_scatter_single(x, "sum", scatter_dim, pg),
             dtype_options.async_op,
         )
         return _apply_out_dtype(result, dtype_options.out_dtype)
