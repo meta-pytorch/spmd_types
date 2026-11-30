@@ -1,0 +1,10 @@
+# Translated from the root ty.toml for Buildkite's Pyrefly check.
+errors.missing-import = false
+
+# First-party modules resolve from genai/msl, as on PYTHONPATH.
+search-path = [".."]
+
+project-excludes = [
+    "**/*_pb2.py",
+    "**/*_pb2_grpc.py",
+]
