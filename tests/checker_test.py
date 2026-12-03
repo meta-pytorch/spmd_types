@@ -12,6 +12,7 @@ Covers: _checker.py
 
 import logging
 import re
+import sys
 import unittest
 from functools import partial
 
@@ -4254,11 +4255,16 @@ class TestNoTypecheckDecorator(LocalTensorTestCase, expecttest.TestCase):
         self.assertExpectedInline(
             str(ctx.exception), """out_types is required for typed no_typecheck"""
         )
-        # Python 3.14 appends "(missed __exit__ method)" to this message.
-        with self.assertRaisesRegex(
-            TypeError,
-            r"^'function' object does not support the context manager protocol",
-        ):
+        # Python 3.10 raises AttributeError("__enter__"); 3.11+ raises
+        # TypeError, and 3.14 appends "(missed __exit__ method)" to it.
+        if sys.version_info < (3, 11):
+            expected_exc, expected_msg = AttributeError, r"^__enter__$"
+        else:
+            expected_exc, expected_msg = (
+                TypeError,
+                r"^'function' object does not support the context manager protocol",
+            )
+        with self.assertRaisesRegex(expected_exc, expected_msg):
             with no_typecheck(out_types={"tp": R}):
                 pass
 

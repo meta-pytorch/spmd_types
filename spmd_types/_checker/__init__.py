@@ -20,6 +20,7 @@ This module imports and re-exports those symbols for backwards compatibility.
 from __future__ import annotations
 
 import math
+import sys
 from collections.abc import Iterable
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -2748,6 +2749,11 @@ class _SpmdTypeMode(torch.overrides.TorchFunctionMode):
             return self._typecheck_core(func, types, args, kwargs)
         except SpmdTypeError as e:
             _filter_and_reraise(e)
+            if sys.version_info < (3, 11):
+                # Python 3.10's bare ``raise`` re-raises the traceback saved
+                # when the exception was caught and ignores the filtered
+                # ``e.__traceback__``; ``raise e`` uses it (plus this frame).
+                raise e
             raise
 
     def _typecheck_shard_propagation(

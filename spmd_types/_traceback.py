@@ -174,6 +174,11 @@ def api_boundary(fn):
             return fn(*args, **kwargs)
         except SpmdTypeError as e:
             _filter_and_reraise(e)
+            if sys.version_info < (3, 11):
+                # Python 3.10's bare ``raise`` re-raises the traceback saved
+                # when the exception was caught and ignores the filtered
+                # ``e.__traceback__``; ``raise e`` uses it (plus this frame).
+                raise e
             raise
         finally:
             _tls.under_filter = False

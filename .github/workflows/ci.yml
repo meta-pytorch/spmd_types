@@ -14,6 +14,10 @@ jobs:
       matrix:
         python-version: ["3.10", "3.11", "3.12"]
         torch-version: ["stable", "nightly"]
+        exclude:
+          # PyTorch nightlies no longer publish Python 3.10 wheels.
+          - python-version: "3.10"
+            torch-version: "nightly"
     steps:
       - uses: actions/checkout@v4
       - name: Set up Python ${{ matrix.python-version }}

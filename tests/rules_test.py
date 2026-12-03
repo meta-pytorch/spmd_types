@@ -52,9 +52,15 @@ class _MeshTestCase(LocalTensorTestCase, expecttest.TestCase):
 
     def setUp(self):
         super().setUp()
-        self.enterContext(typecheck(local=self.LOCAL))
-        self.enterContext(set_current_mesh(self.mesh))
+        self._enter_context(typecheck(local=self.LOCAL))
+        self._enter_context(set_current_mesh(self.mesh))
         self.tp_group = self.mesh.get_group("tp")  # for Functions that take a pg
+
+    def _enter_context(self, cm):
+        # unittest.TestCase.enterContext is Python 3.11+.
+        result = cm.__enter__()
+        self.addCleanup(cm.__exit__, None, None, None)
+        return result
 
     def rank_map(self, cb):
         with no_typecheck():

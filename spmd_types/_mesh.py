@@ -44,6 +44,7 @@ def set_current_mesh(
             - A frozenset of orthogonal MeshAxis objects (no string lookup).
             - A sequence of ProcessGroup objects, each converted via
               ``MeshAxis.of()`` (no string lookup).
+
             When omitted, reuses the current mesh.
         local_axes: An outer prefix of mesh axes that retains local SPMD
             semantics during global type checking. Each coordinate on these

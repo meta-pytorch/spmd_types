@@ -19,6 +19,9 @@ extensions = [
 
 myst_commonmark_compat = True
 
+# Generate slug anchors for headings so "page.md#heading-slug" links resolve.
+myst_heading_anchors = 3
+
 myst_enable_extensions = [
     "colon_fence",
     "deflist",
