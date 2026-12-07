@@ -8,3 +8,5 @@ project-excludes = [
     "**/*_pb2.py",
     "**/*_pb2_grpc.py",
 ]
+
+baseline = "pyrefly.baseline.json"
