@@ -1,5 +1,4 @@
 # Translated from the root ty.toml for Buildkite's Pyrefly check.
-errors.missing-import = false
 
 # First-party modules resolve from genai/msl, as on PYTHONPATH.
 search-path = [".."]
@@ -7,6 +6,15 @@ search-path = [".."]
 project-excludes = [
     "**/*_pb2.py",
     "**/*_pb2_grpc.py",
+]
+
+ignore-missing-imports = [
+    # Sphinx theme that only the docs build installs
+    "pytorch_sphinx_theme2",
+    # Installed in farm's uv environment, but not when checking without torch (see the baseline comment below)
+    "torch.*",
+    "expecttest",
+    "pytest.*",
 ]
 
 # Pyrefly reports different errors with and without torch installed in the
