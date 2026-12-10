@@ -9,4 +9,19 @@ project-excludes = [
     "**/*_pb2_grpc.py",
 ]
 
+# Pyrefly reports different errors with and without torch installed in the
+# interpreter it checks against, and this baseline holds both sets. To
+# regenerate it, run `pyrefly check --baseline <file> --update-baseline` from
+# this directory twice, once with `--python-interpreter-path` naming an
+# interpreter that has torch and this package installed and once without
+# torch, and write the union of the two files' "errors" lists here, sorted by
+# path, line and column.
 baseline = "pyrefly.baseline.json"
+
+# torch's internal TestCase overrides assertRaises and assertRaisesRegex without
+# a return annotation, so Pyrefly reports each `with self.assertRaises(...)`.
+[[sub-config]]
+matches = "tests/**"
+
+[sub-config.errors]
+bad-context-manager = false
