@@ -1,5 +1,3 @@
-# Translated from the root ty.toml for Buildkite's Pyrefly check.
-
 # First-party modules resolve from genai/msl, as on PYTHONPATH.
 search-path = [".."]
 
